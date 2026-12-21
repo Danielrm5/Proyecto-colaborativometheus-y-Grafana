@@ -46,8 +46,10 @@ PY
 }
 
 stress_pico() {
-  echo "[Roma] Generando pico alto de tráfico (~150 kB/s) y paquetes (~100 p/s) durante 60s contra ${ROMA_IP}..."
-  if ! ping -q -s 1450 -i 0.01 -c 6000 "$ROMA_IP"; then
+  echo "[Roma] Generando pico máximo de tráfico (MB/s) y miles de paquetes/s durante 45s contra ${ROMA_IP}..."
+  if [ "$(id -u)" -eq 0 ]; then
+    timeout -s INT 45 ping -f -q -s 1450 "$ROMA_IP" || true
+  else
     ping -q -s 1450 -i 0.2 -c 300 "$ROMA_IP" || true
   fi
   echo "[Roma] Prueba de pico alto completada."
