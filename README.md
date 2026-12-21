@@ -141,6 +141,7 @@ Ejecutables desde `sevilla` o el equipo físico para validar métricas SNMP y al
 
 - **Tráfico entrante alto (alerta `> 50000 B/s`, `for: 10s`)**: `./scripts/estres_roma.sh trafico` — envía 80 peticiones HTTPS POST de 100 KB (`~8 MB`) contra `https://172.26.2.204/`.
 - **Generar ráfaga de paquetes (`pps` en `vtnet0`)**: `./scripts/estres_roma.sh paquetes` — 150 peticiones HTTPS rápidas + ráfaga ICMP con `ping -c 300 -i 0.05 172.26.2.204 >/dev/null 2>&1 || ping -c 100 -i 0.2 172.26.2.204 >/dev/null`.
+- **Pico alto de tráfico y paquetes en Grafana (`~150 kB/s` y `~100 p/s`, 60s)**: `./scripts/estres_roma.sh pico` — ráfaga ICMP de paquetes grandes con `ping -q -s 1450 -i 0.01 -c 6000 172.26.2.204` (o `-c 3000` para 30s) para mostrar un pico muy visible en `vtnet0` y disparar la alerta `> 50000 B/s` en Discord.
 - **Disponibilidad del firewall (alerta `Firewall Roma Caído`)**: valida `up{job="pfsense_snmp"} < 1` durante `15s` y el estado operacional de la interfaz (`ifOperStatus`).
 
 ---
@@ -248,6 +249,14 @@ Para comprobar la monitorización SNMP de `Roma` (`172.26.2.204`) y disparar la 
 ping -c 300 -i 0.05 172.26.2.204 >/dev/null 2>&1 || ping -c 100 -i 0.2 172.26.2.204 >/dev/null
 ```
 
+**Generar pico alto de tráfico (`~150 kB/s`) y paquetes (`~100 p/s`) en Grafana (60s, dispara alerta en Discord):**
+
+```bash
+ping -q -s 1450 -i 0.01 -c 6000 172.26.2.204
+```
+
+*(Ejecutar como `root` desde `sevilla` o cualquier equipo de la red; usar `-c 3000` para una prueba de 30 segundos).*
+
 En la gráfica de **Roma (pfSense)** se aprecia claramente el pico de bytes entrantes/salientes (`RX/TX`) y paquetes por segundo en `vtnet0`:
 
 ![Pico de tráfico de red en el dashboard de Roma pfSense](./img/10_dashboard_roma_trafico.png)
@@ -260,7 +269,7 @@ Todos los scripts en `./scripts/` incorporan límites de tiempo y limpieza autom
 
 - **`./scripts/estres_sevilla.sh`** (`{cpu|ram|disco|red|todo}`): ejecución en `sevilla` (`172.26.24.188`) para validar CPU, RAM, disco `/` y red `eth0`.
 - **`./scripts/estres_hanoi.sh`** (`{apache|cpu|ram|disco|caida_apache|todo}`): ejecución en `Hanoi` (`172.26.2.54`, salvo `apache` desde cualquier equipo) para validar carga HTTP, recursos y caída de `apache2`.
-- **`./scripts/estres_roma.sh`** (`{trafico|paquetes|todo}`): ejecución desde `sevilla` o el equipo físico para validar tráfico HTTPS (`B/s`) y ráfagas de paquetes (`pps`) en `vtnet0`.
+- **`./scripts/estres_roma.sh`** (`{trafico|paquetes|pico|todo}`): ejecución desde `sevilla` o el equipo físico para validar tráfico HTTPS (`B/s`), ráfagas de paquetes (`pps`) y pico alto sostenido con ICMP en `vtnet0`.
 
 ---
 
@@ -381,6 +390,12 @@ PY
 ```bash
 ping -c 300 -i 0.05 172.26.2.204 >/dev/null 2>&1 || ping -c 100 -i 0.2
 172.26.2.204 >/dev/null
+```
+
+- **Pico alto de tráfico y paquetes en Grafana (~150 kB/s y ~100 p/s, 60s — dispara alerta en Discord):**
+
+```bash
+ping -q -s 1450 -i 0.01 -c 6000 172.26.2.204
 ```
 
 ![Resultado Roma pfSense](./img/dashboard_roma_trafico.png)

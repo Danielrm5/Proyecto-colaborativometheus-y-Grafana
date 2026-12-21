@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Pruebas de tráfico de red sobre pfSense Roma (vtnet0 - 172.26.2.204)
-# Uso: ./estres_roma.sh [trafico|paquetes|todo]
+# Uso: ./estres_roma.sh [trafico|paquetes|pico|todo]
 
 ROMA_IP="${ROMA_IP:-172.26.2.204}"
 
@@ -45,12 +45,21 @@ PY
   echo "[Roma] Ráfaga de paquetes completada."
 }
 
+stress_pico() {
+  echo "[Roma] Generando pico alto de tráfico (~150 kB/s) y paquetes (~100 p/s) durante 60s contra ${ROMA_IP}..."
+  if ! ping -q -s 1450 -i 0.01 -c 6000 "$ROMA_IP"; then
+    ping -q -s 1450 -i 0.2 -c 300 "$ROMA_IP" || true
+  fi
+  echo "[Roma] Prueba de pico alto completada."
+}
+
 case "${1:-}" in
   trafico)  stress_trafico ;;
   paquetes) stress_paquetes ;;
-  todo)     stress_trafico; stress_paquetes ;;
+  pico)     stress_pico ;;
+  todo)     stress_trafico; stress_paquetes; stress_pico ;;
   *)
-    echo "Uso: $0 {trafico|paquetes|todo}"
+    echo "Uso: $0 {trafico|paquetes|pico|todo}"
     exit 1
     ;;
 esac
